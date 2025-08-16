@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #74b9ff, #81ecec);
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .form-container {
+      background-color: white;
+      padding: 20px;
+      border-radius: 25px;
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+      max-width: 400px;
+      width: 100%;
+    }
+    h2 {
+      text-align: center;
+      color: #2d3436;
+      margin-bottom: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #b2bec3;
+      border-radius: 25px;
+      font-size: 14px;
+    }
+    input:focus, button:focus {
+      outline: 3px solid #74b9ff;
+    }
+    button {
+      background-color: #0984e3;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      transform: scale(1.05);
+      background-color: #74b9ff;
+    }
+    .link {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .link a {
+      color: #0984e3;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .link a:hover {
+      text-decoration: underline;
+      color: #74b9ff;
+    }
+  </style>  
+</head>
+<body>
+  <div class="form-container">
+    <h2>Sign In</h2>
+    <form id="signinForm">
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit">Sign In</button>
+    </form>
+    <div class="link">
+      <p>Don’t have an account? <a href="signUp.html">Create one</a></p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('signinForm').addEventListener('submit', async (e) => {
+      e.preventDefault(); // Prevent form from submitting traditionally
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      // Validate input fields
+      if (!email || !password) {
+        alert('Please fill in both fields.');
+        return;
+      }
+
+      try {
+        const button = document.querySelector('button');
+        button.textContent = 'Signing In...';
+        button.disabled = true; // Disable the button during submission
+
+        const response = await fetch('http://localhost:5000/auth/signin', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email, password })
+        });
+
+        button.textContent = 'Sign In';
+        button.disabled = false; // Re-enable the button
+
+        if (response.ok) {
+          const data = await response.json();
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('userId', data.user._id);
+          localStorage.setItem('role', data.user.role);
+          alert('Sign-in successful!');
+          window.location.href = 'index.html'; // Redirect after successful login
+        } else {
+          const errorData = await response.json();
+          alert(errorData.message || 'Invalid credentials. Please try again.');
+        }
+      } catch (error) {
+        button.textContent = 'Sign In';
+        button.disabled = false; // Re-enable the button in case of error
+        console.error('Error:', error);
+        alert('Something went wrong. Please try again later.');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Competition</title>
+  <style>
+    /* Body Styling */
+    body {
+        background: linear-gradient(135deg, #e3f2fd, #bbdefb); /* Softer gradient for a lighter feel */
+        font-family: 'Poppins', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        overflow: hidden;
+        animation: subtleBackground 8s infinite alternate; /* Faster background animation */
+    }
+
+    @keyframes subtleBackground {
+        from {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+        }
+        to {
+            background: linear-gradient(135deg, #bbdefb, #e3f2fd);
+        }
+    }
+
+    /* Form Container */
+    .form-container {
+        background: linear-gradient(135deg, #ffffff, #e8f5e9); /* Added a soft green tint to make it refreshing */
+        padding: 25px;
+        border-radius: 18px; /* Increased border radius for a smoother look */
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15); /* Softer and larger shadow for depth */
+        max-width: 350px;
+        width: 85%;
+        animation: fadeIn 1s ease-in-out;
+        transform: scale(0.95);
+        transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease; /* Added transition to background */
+    }
+
+    .form-container:hover {
+        transform: scale(1.05);
+        background: linear-gradient(135deg, #ffffff, #f1f8e9); /* Slight hover effect for the background */
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    @keyframes fadeIn {
+        0% {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Heading Styling */
+    h2 {
+        font-size: 26px;
+        text-align: center;
+        color: #3685f5; /* Soft teal color */
+        margin-bottom: 20px;
+        font-weight: bold;
+        text-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Inputs and Textarea Styling */
+    input, textarea {
+        width: 100%;
+        padding: 12px; /* Slightly increased padding for better usability */
+        margin: 12px 0;
+        border: 1px solid #ddd;
+        border-radius: 12px; /* Increased border-radius for a smoother look */
+        font-size: 14px;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+        transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    input:focus, textarea:focus {
+        outline: none;
+        border-color: #4d97ff; /* Teal border color to match the heading */
+        box-shadow: 0 4px 15px rgba(0, 121, 107, 0.3); /* Focused shadow for better emphasis */
+        transform: scale(1.03);
+    }
+
+    /* Button Styling */
+    button {
+        background: linear-gradient(135deg, #4d97ff, #2f7be6); /* Refreshed button gradient */
+        color: white;
+        padding: 12px;
+        margin-top: 15px;
+        border: none;
+        border-radius: 20px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    button:hover {
+        transform: scale(1.05);
+        background: linear-gradient(135deg, #4d97ff, #2f7be6); /* Darker green for hover effect */
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Link Styling */
+    .link {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 14px;
+    }
+
+    .link a {
+        color: #4d97ff;
+        text-decoration: none;
+        font-weight: bold;
+        transition: color 0.3s ease, text-shadow 0.3s ease;
+    }
+
+    .link a:hover {
+        color: #4d97ff; /* Darker teal for hover */
+        text-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        text-decoration: underline;
+    }
+</style>
+
+</head>
+<body>
+  <div class="form-container">
+    <h2>Create a Competition</h2>
+    <form id="createCompetitionForm">
+      <label for="name">Competition Name</label>
+      <input type="text" id="name" placeholder="Competition Name" required>
+
+      <label for="domain">Domain</label>
+      <input type="text" id="domain" placeholder="Domain (e.g., Sports, Tech, Arts)" required>
+
+      <label for="date">Date</label>
+      <input type="date" id="date" required>
+
+      <label for="venue">Venue</label>
+      <textarea id="venue" placeholder="Venue" rows="3" required></textarea>
+
+      <label for="registrationLink">Registration Link</label>
+      <input type="url" id="registrationLink" placeholder="Registration Link" required>
+
+      <button type="submit">Submit</button>
+    </form>
+    <div class="link">
+      <p><a href="index.html">Go Back to Homepage</a></p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('createCompetitionForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const token = localStorage.getItem('token');
+      const role = localStorage.getItem('role');
+
+      // Check if user is authenticated and has 'organizer' role
+      if (!token || role !== 'organizer') {
+        alert('You must be signed in as an organizer to create competitions.');
+        window.location.href = 'signIn.html';
+        return;
+      }
+
+      const name = document.getElementById('name').value.trim();
+      const domain = document.getElementById('domain').value.trim();
+      const date = document.getElementById('date').value;
+      const venue = document.getElementById('venue').value.trim();
+      const registrationLink = document.getElementById('registrationLink').value.trim();
+
+      // Validate registration link
+      const urlRegex = /^(https?:\/\/)[\w\-]+(\.[\w\-]+)+[/#?]?.*$/;
+      if (!urlRegex.test(registrationLink)) {
+        alert('Please enter a valid registration link.');
+        return;
+      }
+
+      // Validate competition date
+      const selectedDate = new Date(date);
+      const currentDate = new Date();
+      if (selectedDate <= currentDate) {
+        alert('The competition date must be in the future.');
+        return;
+      }
+
+      const data = { name, domain, date, venue, registrationLink };
+
+      try {
+        // Display loading feedback
+        const formButton = document.querySelector('button');
+        formButton.textContent = 'Submitting...';
+        formButton.disabled = true;
+
+        const response = await fetch('http://localhost:5000/competitions/create', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(data),
+        });
+
+        formButton.textContent = 'Submit';
+        formButton.disabled = false;
+
+        if (response.ok) {
+          alert('Competition created successfully!');
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 500);
+        } else {
+          const error = await response.json();
+          alert(error.message || 'Failed to create competition. Please try again.');
+        }
+      } catch (error) {
+        document.querySelector('button').disabled = false;
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+      }
+    });
+  </script>
+</body>
+</html>
